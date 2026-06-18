@@ -1,0 +1,104 @@
+---
+- name: Instalar LAMP en debian
+  hosts: debian
+  vars:
+    mysql_root_password: "passwd"
+
+  tasks:
+    - name: Actualiza apt
+      ansible.builtin.apt:
+        update_cache: yes
+        upgrade: yes
+      become: true 
+    
+    - name: Instalar apache2
+      ansible.builtin.apt:
+        name: apache2
+        state: present
+      become: true 
+    
+    - name: Iniciar apache2
+      ansible.builtin.service:
+        name: apache2
+        state: started
+      become: true
+      register: iniciar_apache
+      ignore_errors: yes
+    
+    - name: Visualización del resultado de iniciar apache2
+      ansible.builtin.debug:
+        var: iniciar_apache 
+    
+    - name: Instalar PHP
+      ansible.builtin.apt:
+        pkg:
+          - php
+          - php-pdo
+          - php-mysql
+          - php-zip
+          - php-gd
+          - php-mbstring
+          - php-curl
+          - php-xml
+          - php-pear
+          - php-bcmath
+          - libapache2-mod-php
+          - mariadb-server
+          - python3-pexpect
+      become: true
+    
+    - name: Iniciar y habilitar MariaDB
+      ansible.builtin.service:
+        name: mariadb
+        state: started
+        enabled: true
+      become: true
+      register: mariadb_service
+      ignore_errors: yes
+
+    - name: Mostrar estado de MariaDB
+      ansible.builtin.debug:
+        var: mariadb_service
+
+    - name: Lista paquetes instalados
+      ansible.builtin.shell:
+        cmd: apt list --installed | grep -E "apache2|php|mariadb"
+      register: paquetes
+      
+    - name: Mostrar paquetes
+      debug:
+        var: paquetes.stdout_lines
+    
+    - name: Ejecutar mysql_secure_installation no interactivo
+      ansible.builtin.expect:
+        command: mysql_secure_installation
+        responses:
+          "Enter current password for root .*:": ""
+          "Switch to unix_socket authentication \\[Y/n\\]": "n"
+          "Change the root password\\? \\[Y/n\\]": "Y"
+          "Set root password\\? \\[Y/n\\]": "Y"
+          "New password:": "{{ mysql_root_password }}"
+          "Re-enter new password:": "{{ mysql_root_password }}"
+          "Remove anonymous users\\? \\[Y/n\\]": "Y"
+          "Disallow root login remotely\\? \\[Y/n\\]": "Y"
+          "Remove test database and access to it\\? \\[Y/n\\]": "Y"
+          "Reload privilege tables now\\? \\[Y/n\\]": "Y"
+      become: true
+      register: mysql_secure_installation_result
+    
+    - name: Mostrar resultado de mysql_secure_installation
+      ansible.builtin.debug:
+        var: mysql_secure_installation_result
+    
+    - name: Copiar phpinfo.php a /var/www/html
+      ansible.builtin.copy:
+        dest: /var/www/html/phpinfo.php
+        src: phpinfo.php
+      become: true
+    
+    - name: Reiniciar Apache para aplicar cambios
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+      become: true
+      ignore_errors: yes
