@@ -1,0 +1,14 @@
+---
+- name: Probar vault
+  hosts: hyper-v
+  gather_facts: false
+  vars_files: usuarios.yaml
+
+  tasks:
+    - name: Crear usuarios encriptados con vault
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        password: "{{ item.password | password_hash('sha512') }}"
+        state: present
+      loop: "{{ usuarios }}"
+      become: true

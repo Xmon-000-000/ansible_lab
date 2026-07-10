@@ -1,0 +1,11 @@
+ansible-vault encrypt variables.yaml
+
+ansible-vault view variables.yaml
+
+ansible-vault decrypt variables.yaml
+
+ansible-vault encrypt variables.yaml --vault-password-file=mi-clave.txt
+
+ansible-vault decrypt variables.yaml --vault-password-file=mi-clave.txt
+
+ansible-playbook vault/playbook_usuarios.yaml --vault-password-file=vault/mi-clave.txt

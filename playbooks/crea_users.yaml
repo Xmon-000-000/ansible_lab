@@ -1,0 +1,12 @@
+---
+- name: Registry
+  hosts: all
+  vars_files: files/users.yaml
+
+  tasks:
+    - name: Crea usuarios desde el fichero files/users.yaml
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ users }}"
+      become: true

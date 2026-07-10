@@ -1,0 +1,58 @@
+---
+- name: facts
+  hosts: hyper-v
+
+  tasks:
+    - name: Gather facts to file
+      copy:
+        content: "{{ ansible_facts | to_nice_json }}"
+        dest: "/tmp/ansible_facts.json"
+
+    - name: Gather facts to file in control node
+      ansible.builtin.fetch:
+        src: "/tmp/ansible_facts.json"
+        dest: "/tmp/{{ ansible_facts.hostname }}.json"
+    
+    - name: devices
+      ansible.builtin.set_fact:
+        devices: "{{ ansible_facts['devices'].keys() | list | reject('match','^loop(.*)$') | list }}"
+
+    - name: Show devices
+      debug:
+        msg: "{{ devices }}"
+
+    - name: devices
+      ansible.builtin.set_fact:
+        particiones: "{{ ansible_facts['devices'].keys() | list | reject('match','^loop(.*)$') | list }}"
+
+    - name: Show sda only
+      debug:
+        msg: "{{ ansible_facts['devices']['sda']['partitions'].keys() | list }}"
+    
+    - name: Tamaño discos
+      ansible.builtin.debug:
+        msg: "Disco: {{ item }} Tamaño: {{ ansible_facts['devices'][item]['size'] }}"
+      loop: "{{ particiones }}"
+
+    - name: Tamaño particiones
+      ansible.builtin.debug:
+        msg: "Disco: {{ item }} Tamaño: {{ ansible_facts['devices']['sda']['partitions'][item]['size'] }}"
+      loop: "{{ ansible_facts['devices']['sda']['partitions'].keys() | list }}"
+    
+    - name: Install parted
+      ansible.builtin.package:
+        name: parted
+        state: present
+      become: true
+
+    - name: Info parted /dev/sda
+      community.general.parted:
+        device: /dev/sda
+        state: info
+      register: parted_info
+      become: true
+
+    - name: Show parted info
+      debug:
+        msg: "{{ parted_info }}"
+      become: true

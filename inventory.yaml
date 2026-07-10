@@ -1,0 +1,26 @@
+all:
+  vars:
+    ansible_user: fjmoreno
+    ansible_ssh_private_key_file: /home/fjmoreno/.ssh/id_ed25519
+  children:
+    debian:
+      hosts:
+        debian1:
+        debian2:
+    rocky:
+      hosts:
+        rocky1:
+        rocky2:
+    ubuntu:
+      hosts:
+        ubuntu1:
+    mysql:
+      hosts:
+        mysql1:
+        mysql2:
+    tomcat:
+      hosts:
+        tomcat1:
+        tomcat2:
+
+

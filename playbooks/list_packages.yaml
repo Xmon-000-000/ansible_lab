@@ -1,0 +1,24 @@
+---
+- name: Listar paquetes instalados
+  hosts: debian
+
+  tasks:
+    - name: Obtener lista de paquetes instalados
+      ansible.builtin.shell:
+        cmd: dpkg -l | grep "^ii"
+      register: paquetes
+      changed_when: false
+
+    - name: Mostrar paquetes instalados
+      ansible.builtin.debug:
+        msg: "{{ paquetes.stdout_lines }}"
+
+    - name: Filtrar paquetes LAMP
+      ansible.builtin.shell:
+        cmd: dpkg -l | grep -E "apache2|php|mariadb"
+      register: paquetes_lamp
+      changed_when: false
+
+    - name: Mostrar solo paquetes LAMP
+      ansible.builtin.debug:
+        msg: "{{ paquetes_lamp.stdout_lines }}"

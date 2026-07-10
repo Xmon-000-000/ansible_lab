@@ -1,0 +1,23 @@
+---
+- name: Gather facts
+  hosts: all
+  # gather_facts: no
+  tasks:
+    - name: Gather facts
+      debug:
+        msg: 
+          - "ansible_architecture: {{ ansible_facts['architecture'] }}"
+          - "ansible_all_ipv4_addresses: {{ ansible_facts['all_ipv4_addresses'] }}"
+          - "ansible_date_time: {{ ansible_facts.date_time.date }}"
+          - "ansible_interfaces: {{ ansible_facts['interfaces'] }}"
+          - "loadavg 1m: {{ ansible_facts['loadavg']['1m'] }}"
+          - "loadavg: {{ ansible_facts['loadavg'] }}"
+    
+    - name: Facts array
+      debug:
+        var: ansible_facts.date_time
+
+    - name: Facts date
+      debug:
+        var: ansible_facts.date_time.date
+        

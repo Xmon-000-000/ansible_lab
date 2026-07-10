@@ -1,0 +1,27 @@
+---
+- name: Mysql
+  hosts: rocky
+
+  tasks:
+    - name: Install mysql-server
+      ansible.builtin.yum:
+        name: mysql-server
+        state: present
+        update_cache: yes
+      become: true
+      register: instalar_mysql
+
+    - name: Visualización del resultado de instalar Mysql
+      ansible.builtin.debug:
+        var: instalar_mysql
+
+    - name: Start mysql service
+      ansible.builtin.systemd_service:
+        name: mysqld
+        state: started
+      become: true
+      register: iniciar_mysql
+    
+    - name: Visualización del resultado de iniciar Mysql
+      ansible.builtin.debug:
+        var: iniciar_mysql

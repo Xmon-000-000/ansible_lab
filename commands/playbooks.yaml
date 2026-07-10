@@ -1,0 +1,3 @@
+ansible-playbook playbooks/fact.yaml
+
+ansible-playbook playbooks/nginxs.yaml --limit ubuntu1
