@@ -1,0 +1,18 @@
+---
+- name: docker
+  hosts: hyper-v
+  become: true
+
+  tasks:
+    - name: Instalar Docker
+      apt:
+        name:
+          - docker.io
+        state: present
+        update_cache: true
+
+    - name: Arrancar Docker
+      service:
+        name: docker
+        state: started
+        enabled: true

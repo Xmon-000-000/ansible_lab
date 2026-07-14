@@ -1,0 +1,6 @@
+---
+- name: reiniciar
+  service:
+    name: postgresql
+    state: restarted
+

@@ -1,0 +1,34 @@
+---
+- name: Registry
+  hosts: all
+
+  tasks:
+  - name: Registry date
+    shell:      
+      cmd: top -b -n 1 | head -n 15
+    register: top_output
+  
+  - name: top_output
+    debug:
+        var: top_output.stdout_lines
+  
+  - name: Install curl
+    ansible.builtin.apt:
+      name: curl
+      state: present
+      update_cache: yes
+    become: true
+
+  - name: Curl localhost
+    shell:
+      cmd: curl -s http://localhost
+    register: curl_output
+  
+  - name: curl_output
+    debug:
+        var: curl_output.stdout_lines
+  
+  - name: Var inventory 
+    debug:
+      msg: "Variable software del inventario: {{ software }}"
+    ignore_errors: true

@@ -1,0 +1,33 @@
+---
+- name: Filtros
+  hosts: debian1
+  vars:
+    entorno:
+      Proyecto: desarrollo
+      Responsable: Pedro
+      Personas: 10
+      Sistema: Linux
+
+  tasks:
+    - name: Mostrar variables 
+      debug:
+        msg: 
+          - "Proyecto: {{ entorno.Proyecto }}"
+          - "Responsable: {{ entorno.Responsable }}"
+          - "Personas: {{ entorno.Personas }}"
+          - "Sistema: {{ entorno.Sistema }}"
+
+    - name: Filtros
+      debug:
+        msg: "{{ item.value }}"
+      loop: "{{ entorno | dict2items }}"
+
+    - name: Recorre /etc/passwd
+      debug:
+        msg: "{{ item }}"
+      loop: "{{ lookup('file', '/etc/passwd').splitlines() }}"
+    
+    - name: Recorre /etc/passwd
+      debug:
+        msg: "{{ item }}"
+      with_lines: cat /etc/passwd 

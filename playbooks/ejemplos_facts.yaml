@@ -1,0 +1,16 @@
+---
+- name: Registry
+  hosts: all
+
+  tasks:
+  - name: Memoria Libre
+    debug:
+      msg: "Memoria libre: {{ ansible_facts['memfree_mb'] }} MB"
+  
+  - name: Gateway
+    debug:
+      msg: "Gateway: {{ ansible_facts['default_ipv4']['gateway'] }}"
+  
+  - name: processor
+    debug:
+      msg: "Procesador: {{ ansible_facts['processor'][3:3]}}"

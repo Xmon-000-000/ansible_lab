@@ -1,0 +1,17 @@
+---
+- name: Uninstall Apache
+  hosts: all
+  tasks:
+    - name: Stop apache httpd service
+      ansible.builtin.service:
+        name: apache2
+        state: stopped
+      become: true
+      ignore_errors: true
+
+    - name: Uninstall apache httpd 
+      ansible.builtin.apt:
+        name: apache2
+        state: absent
+        update_cache: yes
+      become: true

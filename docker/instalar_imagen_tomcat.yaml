@@ -1,0 +1,38 @@
+---
+- name: Instalar tomcat
+  hosts: hyper-v
+  become: true
+
+  tasks:
+    - name: imagen
+      community.docker.docker_image:
+        name: tomcat:9.0
+        source: pull
+    
+    - name: docker_imagen
+      community.docker.docker_image:
+        name: tomcat:9.0
+        repository: mi-tomcat
+        source: local
+
+    - name: eliminar Tomcat
+      docker_container:
+        name: tomcat:9.0
+        state: absent
+
+    - name: Instalar tomcat_container
+      docker_container:
+        name: tomcat_container
+        image: mi-tomcat:9.0
+        state: started
+        restart_policy: always
+        ports:
+          - "8080:8080"
+
+    - name: Crear container debian interactivo ( -it )
+      docker_container:
+        name: debian_container
+        image: debian:latest
+        state: started
+        restart_policy: always
+        interactive: true
